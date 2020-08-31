@@ -47,7 +47,11 @@ opts = [
                help='Aggregate metadata key for knowing owner project_id'),
     cfg.StrOpt('blazar_az_prefix',
                default='blazar_',
-               help='Prefix for Availability Zones created by Blazar')
+               help='Prefix for Availability Zones created by Blazar'),
+    cfg.BoolOpt('allow_preemptibles',
+                default=False,
+                help='Whether to allow preemptible instances to be scheduled '
+                     'on freepool hosts')
 ]
 
 cfg.CONF.register_opts(opts, 'blazar:physical:host')
@@ -152,9 +156,9 @@ class BlazarFilter(filters.BaseHostFilter):
         # If the request is for a preemptible instance and they are allowed
         if allow_preempt and preemptible:
             if (len(blazar_pools) == 1 and blazar_pools[0].name ==
-                    cfg.CONF['blazar:physical:host'].preemptible_aggregate):
-                # Pass host if it only belongs to the preemptibles aggregate
-                LOG.info("Host %s allowed for preemptibles" % host_state)
+                    cfg.CONF['blazar:physical:host'].aggregate_freepool_name):
+                # Pass host if it only belongs to the freepool
+                LOG.info("Host %s requested for preemptibles" % host_state)
                 return True
             return False
 
