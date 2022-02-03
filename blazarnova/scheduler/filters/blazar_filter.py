@@ -31,6 +31,14 @@ opts = [
                default='freepool',
                help='Name of the special aggregate where all hosts '
                     'are candidate for physical host reservation'),
+    cfg.BoolOpt('allow_preemptibles',
+                default=False,
+                help='Whether to allow preemptible instances to be scheduled '
+                     'on hosts in the preemptible aggregate'),
+    cfg.StrOpt('preemptible_aggregate',
+               default='freepool',
+               help='Name of the aggregate where hosts can run preemptible '
+                    'instances'),
     cfg.StrOpt('project_id_key',
                default='blazar:tenant',
                help='Aggregate metadata value for key matching project_id'),
@@ -60,14 +68,17 @@ class BlazarFilter(filters.BaseHostFilter):
         aggregates = host_state.aggregates
         pools = []
         for agg in aggregates:
-            if (str(agg.availability_zone).startswith(
-                    cfg.CONF['blazar:physical:host'].blazar_az_prefix)
+            if (agg.availability_zone and
+                    str(agg.availability_zone).startswith(
+                        cfg.CONF['blazar:physical:host'].blazar_az_prefix)
                     # NOTE(hiro-kobayashi): following 2 lines are for keeping
                     # backward compatibility
                     or str(agg.availability_zone).startswith('blazar:')):
                 pools.append(agg)
-            if agg.name == (
-                    cfg.CONF['blazar:physical:host'].aggregate_freepool_name):
+
+            if agg.name in [
+                    cfg.CONF['blazar:physical:host'].aggregate_freepool_name,
+                    cfg.CONF['blazar:physical:host'].preemptible_aggregate]:
                 pools.append(agg)
 
         return pools
