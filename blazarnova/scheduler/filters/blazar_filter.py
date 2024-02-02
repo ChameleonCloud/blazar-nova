@@ -48,10 +48,6 @@ opts = [
     cfg.StrOpt('blazar_az_prefix',
                default='blazar_',
                help='Prefix for Availability Zones created by Blazar'),
-    cfg.BoolOpt('allow_preemptibles',
-                default=False,
-                help='Whether to allow preemptible instances to be scheduled '
-                     'on freepool hosts')
 ]
 
 cfg.CONF.register_opts(opts, 'blazar:physical:host')
