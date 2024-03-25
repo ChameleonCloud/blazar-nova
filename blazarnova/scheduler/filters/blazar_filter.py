@@ -156,4 +156,5 @@ class BlazarFilter(filters.BaseHostFilter):
             LOG.info("Host is in a reservation aggregate or in the freepool")
             return False
 
+        LOG.info("Host %s not in blazar-manager aggregate" % host_state)
         return True
