@@ -76,7 +76,17 @@ class BlazarFilter(filters.BaseHostFilter):
 
         pools = self.fetch_blazar_pools(host_state)
 
-        for pool in [p for p in pools if p.name in requested_pools]:
+        if len(pools)==0:
+            LOG.warning(f"no available pools found, host_state may be outdated")
+
+        matching_pools = [p for p in pools if p.name in requested_pools]
+
+        LOG.debug(f"requested {requested_pools} found matching pools {matching_pools} out of available {pools}")
+
+        if len(matching_pools)==0:
+            return False    # node isn't in the requested aggregate
+
+        for pool in matching_pools:
             # Check tenant is allowed to use this Pool
 
             # NOTE(sbauza): Currently, the key is only the project_id,
@@ -97,6 +107,10 @@ class BlazarFilter(filters.BaseHostFilter):
                      {'pool_id': pool.name,
                       'tenant_id': spec_obj.project_id})
             return False
+
+        # since we now reject early above if there are no matching pools, this debug line
+        # signals a case we haven't considred.
+        LOG.debug(f"all checks failed, falling through and rejecting")
         return False
 
     def host_passes(self, host_state, spec_obj):
