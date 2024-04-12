@@ -81,7 +81,7 @@ class BlazarFilter(filters.BaseHostFilter):
 
         matching_pools = [p for p in pools if p.name in requested_pools]
 
-        LOG.debug(f"requested {requested_pools} found matching pools {matching_pools} out of available {pools}")
+        LOG.debug(f"requested {requested_pools} found matching pools {[p.name for p in matching_pools]} out of available {[p.name for p in pools]}")
 
         if len(matching_pools)==0:
             return False    # node isn't in the requested aggregate
